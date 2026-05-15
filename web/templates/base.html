@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}D4 DPS 计算器{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>D4 DPS 计算器 <small>S13</small></h1>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% block footer %}{% endblock %}
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+{% if errors._global %}<p class="error">⚠️ {{ errors._global }}</p>{% endif %}
+
+<form id="dps-form" method="post" action="/calculate" data-class-meta='{{ class_meta_json|safe }}'>
+
+  <details>
+    <summary>0. 从暗黑核导入</summary>
+    <fieldset>
+      <label>构筑 URL
+        <input type="text" id="d2core-url" placeholder="https://www.d2core.com/d4/planner?bd=1T85" style="width:50%">
+        <button type="button" id="import-d2core-btn">导入</button>
+        <span id="import-status" style="margin-left:1em;font-size:.85em"></span>
+      </label>
+      <label id="variant-label" style="display:none">变体
+        <select id="d2core-variant"></select>
+      </label>
+    </fieldset>
+  </details>
+
+  <details open>
+    <summary>1. 角色</summary>
+    <fieldset>
+      <label>职业
+        <select name="class" id="class-select">
+          {% for v, label in classes %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>主属性（<span id="main-stat-label">力量</span>）
+        <input type="number" name="main_stat" min="0" step="any" value="0" required>
+      </label>
+    </fieldset>
+  </details>
+
+  <details>
+    <summary>2. 武器</summary>
+    <fieldset>
+      <label>最小伤害 <input type="number" name="weapon_min" min="0" step="any" value="0" required></label>
+      <label>最大伤害 <input type="number" name="weapon_max" min="0" step="any" value="0" required></label>
+    </fieldset>
+  </details>
+
+  <details>
+    <summary>3. 技能</summary>
+    <fieldset>
+      <label>名称 <input type="text" name="skill_name" value="技能" required></label>
+      <label>技能 %（例：180 表示 180%）
+        <input type="number" name="skill_percent" min="0" step="any" value="100" required>
+      </label>
+      <label>每秒命中数 <input type="number" name="hits_per_second" min="0.01" step="any" value="1" required></label>
+      <label>类型
+        <select name="skill_kind">
+          {% for v, label in skill_kinds %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+    </fieldset>
+  </details>
+
+  <details>
+    <summary>4. 词缀 <span data-count="affix">(0)</span></summary>
+    <table id="affix-table">
+      <thead><tr><th>标签</th><th>数值 (%)</th><th>条件</th><th></th></tr></thead>
+      <tbody id="affix-tbody">
+        {% for _ in range(3) %}
+        <tr class="affix-row">
+          <td><input type="text" name="affix_label[]" placeholder="例：暴击伤害"></td>
+          <td><input type="number" name="affix_value[]" step="any" placeholder="60"></td>
+          <td>
+            <select name="affix_condition[]">
+              {% for v, label in conditions %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
+            </select>
+          </td>
+          <td><button type="button" class="btn-remove" aria-label="移除">✕</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" id="add-affix-btn">+ 添加词缀</button>
+    <template id="affix-row-template">
+      <tr class="affix-row">
+        <td><input type="text" name="affix_label[]" placeholder="例：暴击伤害"></td>
+        <td><input type="number" name="affix_value[]" step="any" placeholder="60"></td>
+        <td>
+          <select name="affix_condition[]">
+            {% for v, label in conditions %}<option value="{{ v }}">{{ label }}</option>{% endfor %}
+          </select>
+        </td>
+        <td><button type="button" class="btn-remove" aria-label="移除">✕</button></td>
+      </tr>
+    </template>
+  </details>
+
+  <details>
+    <summary>5. 全局 [x] 乘区 <span data-count="global">(0)</span></summary>
+    <table id="global-table">
+      <thead><tr><th>标签</th><th>[x] %</th><th>条件</th><th></th></tr></thead>
+      <tbody id="global-tbody">
+        {% for _ in range(3) %}
+        <tr class="global-row">
+          <td><input type="text" name="global_label[]" placeholder="例：词条特效"></td>
+          <td><input type="number" inputmode="decimal" name="global_value[]" step="any" placeholder="30"></td>
+          <td>
+            <select name="global_condition[]">
+              <option value="">始终</option>
+              <option value="crit">仅暴击</option>
+              <option value="vuln">仅易伤</option>
+              <option value="op">仅压制</option>
+              <option value="crit+vuln">暴击+易伤</option>
+              <option value="crit+op">暴击+压制</option>
+              <option value="vuln+op">易伤+压制</option>
+              <option value="crit+vuln+op">暴击+易伤+压制</option>
+            </select>
+          </td>
+          <td><button type="button" class="btn-remove" aria-label="移除">✕</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" id="add-global-btn">+ 添加全局乘区</button>
+    <template id="global-row-template">
+      <tr class="global-row">
+        <td><input type="text" name="global_label[]" placeholder="例：词条特效"></td>
+        <td><input type="number" inputmode="decimal" name="global_value[]" step="any" placeholder="30"></td>
+        <td>
+          <select name="global_condition[]">
+            <option value="">始终</option>
+            <option value="crit">仅暴击</option>
+            <option value="vuln">仅易伤</option>
+            <option value="op">仅压制</option>
+            <option value="crit+vuln">暴击+易伤</option>
+            <option value="crit+op">暴击+压制</option>
+            <option value="vuln+op">易伤+压制</option>
+            <option value="crit+vuln+op">暴击+易伤+压制</option>
+          </select>
+        </td>
+        <td><button type="button" class="btn-remove" aria-label="移除">✕</button></td>
+      </tr>
+    </template>
+  </details>
+
+  <details>
+    <summary>6. 战斗属性</summary>
+    <fieldset>
+      <label>暴击率 % <input type="number" name="crit_chance" min="0" max="100" step="any" value="0" required></label>
+      <label>易伤覆盖率 % <input type="number" name="vulnerable_uptime" min="0" max="100" step="any" value="0" required></label>
+      <label>压制率 % <input type="number" name="overpower_chance" min="0" max="100" step="any" value="0" required></label>
+      <label>攻击速度 × <input type="number" name="attack_speed_multiplier" min="0.01" step="any" value="1" required></label>
+    </fieldset>
+    <fieldset>
+      <legend>压制缩放输入</legend>
+      <label>当前生命 % <input type="number" name="op_current_life_pct" min="0" max="100" step="any" value="100"></label>
+      <label>最大生命 <input type="number" id="max-life" name="op_max_life" min="0" step="any" value="0"></label>
+      <label>基础生命 <input type="number" id="base-life" name="op_base_life" min="0" step="any" value="0"></label>
+      <label>当前坚毅 <input type="number" name="op_current_fortify" min="0" step="any" value="0"></label>
+    </fieldset>
+  </details>
+</form>
+{% endblock %}
+
+{% block footer %}
+<footer class="sticky-bar">
+  <button type="submit" form="dps-form" class="btn-primary">计算 DPS</button>
+</footer>
+{% endblock %}

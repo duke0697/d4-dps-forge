@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+*.swp
+.DS_Store
+.ace-tool/
+fixtures/d2cache/
+.claude/
+.spec-workflow/
+openspec/

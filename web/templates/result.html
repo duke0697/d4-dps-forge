@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}结果 · D4 DPS 计算器{% endblock %}
+{% block content %}
+<a href="/" class="back-link">← 返回表单</a>
+
+<section class="result-headline">
+  <div class="dps-headline">{{ "{:,.0f}".format(result.dps) }}</div>
+  <div class="dps-label">DPS</div>
+</section>
+
+<section class="result-summary">
+  <dl>
+    <dt>技能</dt><dd>{{ request_obj.skill.name }}（{{ request_obj.class_meta.name.value }}）</dd>
+    <dt>单次命中期望</dt><dd>{{ "{:,.1f}".format(result.expected_hit) }}</dd>
+    <dt>基础伤害</dt><dd>{{ "{:,.1f}".format(result.base_damage) }}</dd>
+    <dt>主属性乘数</dt><dd>{{ "{:.4f}".format(result.main_stat_multiplier) }}×</dd>
+    <dt>每秒命中 × 攻速</dt>
+    <dd>{{ request_obj.skill.hits_per_second }} × {{ request_obj.attack_speed_multiplier }}</dd>
+  </dl>
+</section>
+
+<section class="result-branches">
+  <h2>分支细目</h2>
+  <table>
+    <thead>
+      <tr><th>暴击</th><th>易伤</th><th>压制</th><th>概率</th><th>加法</th><th>乘区</th><th>单次伤害</th><th>加权伤害</th></tr>
+    </thead>
+    <tbody>
+    {% for b in result.branches %}
+      <tr class="{% if b.crit %}crit-row{% endif %} {% if b.vulnerable %}vuln-row{% endif %}">
+        <td><span aria-hidden="true">{{ "✓" if b.crit else "—" }}</span><span class="sr-only">{{ "是" if b.crit else "否" }}</span></td>
+        <td><span aria-hidden="true">{{ "✓" if b.vulnerable else "—" }}</span><span class="sr-only">{{ "是" if b.vulnerable else "否" }}</span></td>
+        <td><span aria-hidden="true">{{ "✓" if b.overpower else "—" }}</span><span class="sr-only">{{ "是" if b.overpower else "否" }}</span></td>
+        <td>{{ "{:.4f}".format(b.probability) }}</td>
+        <td>+{{ "{:.2%}".format(b.additive_total) }}</td>
+        <td>×{{ "{:.4f}".format(b.global_product) }}</td>
+        <td>{{ "{:,.1f}".format(b.per_hit_damage) }}</td>
+        <td>{{ "{:,.1f}".format(b.weighted_damage) }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

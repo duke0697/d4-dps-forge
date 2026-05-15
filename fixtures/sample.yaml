@@ -1,0 +1,28 @@
+# Sample build: Barbarian HotA, S13 baseline
+class: barbarian
+main_stat: 1500
+weapon:
+  min: 4500
+  max: 5500
+skill:
+  name: Hammer of the Ancients
+  percent: 180          # 180% skill damage
+  hits_per_second: 1.2
+  kind: direct
+affixes:
+  - { label: "Crit Damage",        value: 60, condition: on_crit }
+  - { label: "Vulnerable Damage",  value: 40, condition: on_vulnerable }
+  - { label: "Damage to Close",    value: 45, condition: always }
+  - { label: "Core Skill Damage",  value: 30, condition: always }
+globals:
+  - { label: "Aspect of Berserk Ripping", value: 30 }
+  - { label: "Aspect of Ancestral Force", value: 25, requires_overpower: true }
+crit_chance: 60
+vulnerable_uptime: 70
+overpower_chance: 5
+overpower:
+  current_life_pct: 100
+  max_life: 27000
+  base_life: 9000
+  current_fortify: 9000
+attack_speed_multiplier: 1.15
